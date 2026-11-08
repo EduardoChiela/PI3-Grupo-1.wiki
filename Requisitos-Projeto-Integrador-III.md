@@ -72,7 +72,7 @@ As situações usadas são:
 | RNF03 Segurança | Atendido em parte | Não houve risco a correr: a base LIDC-IDRI é pública e já vem anonimizada, e o repositório só guarda identificadores do tipo LIDC-IDRI-0003. O controle de acesso por usuário autenticado não existe porque não existem usuários. |
 | RNF04 Disponibilidade | Fora do escopo do PI3 | Não há serviço no ar. |
 | RNF05 Desempenho | Não atendido | Não medimos o tempo de ponta a ponta partindo do arquivo DICOM, então não podemos afirmar que fica dentro dos 30 minutos. A classificação em si, com o recorte já pronto, leva segundos. |
-| RNF06 Confiabilidade | Atendido em parte | Ver a nota sobre este requisito logo abaixo da tabela de domínio. |
+| RNF06 Confiabilidade | Atendido em parte | Ver a nota 5.5, logo abaixo da tabela de domínio. |
 | RNF07 Escalabilidade | Fora do escopo do PI3 | Não há arquitetura de serviço. |
 | RNF08 Manutenibilidade | Atendido | Código no repositório dividido por módulo, documentação em docs/, revisão obrigatória por pull request (arquivo CODEOWNERS), sementes fixas e hash SHA-256 do arquivo de dados registrado para quem quiser repetir os testes. |
 
@@ -86,9 +86,27 @@ As situações usadas são:
 | RD04 Formato dos Dados Médicos | Atendido | As imagens vêm de exames DICOM da base LIDC-IDRI, lidos com a biblioteca pylidc. |
 | RD05 Normas Regulatórias de Saúde Pública | Fora do escopo do PI3 | Depende de integração com serviço externo. |
 | RD06 Código de Ética Médica e Sigilo | Atendido | A base é pública e anonimizada na origem. O projeto não gera exportação com dado de paciente. |
-| RD07 Desempenho Clínico e Calibração | Atendido na parte da sensibilidade | A referência pedida era sensibilidade acima de 90% para nódulos maiores que 4 mm. No conjunto de teste o modelo acertou 94,3% dos nódulos malignos (50 de 53), e o menor nódulo do teste tem 4,83 mm (o menor de toda a base usada tem 4,52 mm), ou seja, todos entram na faixa do requisito. A parte dos falsos positivos não pode ser julgada porque o requisito não diz qual é a taxa aceitável. |
+| RD07 Desempenho Clínico e Calibração | Atendido na parte da sensibilidade | A referência pedida era sensibilidade acima de 90% para nódulos maiores que 4 mm. No conjunto de teste o modelo acertou 94,3% dos nódulos malignos (50 de 53), e o menor nódulo do teste tem 4,83 mm (o menor de toda a base usada tem 4,52 mm), ou seja, todos entram na faixa do requisito. Há uma ressalva importante sobre nódulos pequenos, na nota 5.4 abaixo. A parte dos falsos positivos não pode ser julgada porque o requisito não diz qual é a taxa aceitável. |
 
-## 5.4 Nota sobre o RNF06 (taxa de erro de no máximo 10%)
+## 5.4 Nota sobre o RD07 (o que os 94,3% não mostram)
+
+O número sozinho dá a impressão de que o modelo acerta 94,3% dos nódulos malignos em qualquer tamanho, inclusive nos pequenos. Não é isso que os dados permitem dizer.
+
+Contando os 111 nódulos do conjunto de teste por faixa de tamanho:
+
+| Faixa | Nódulos | Malignos |
+|---|---|---|
+| Abaixo de 6 mm | 5 | **nenhum** |
+| De 6 a 20 mm | 81 | 28 |
+| Acima de 20 mm | 25 | 25 |
+
+Todos os 53 nódulos malignos do teste têm 6 mm ou mais. Abaixo de 6 mm existem só 5 nódulos, e os cinco são benignos. Ou seja, **não dá para calcular sensibilidade em nódulos pequenos**, porque não há nenhum caso maligno nessa faixa para acertar ou errar.
+
+A causa não é o modelo, é o critério de seleção do próprio grupo: exigir que o nódulo tenha sido marcado por pelo menos três radiologistas e excluir os de malignidade mediana 3 remove justamente os casos pequenos e os duvidosos. Nódulo pequeno costuma ser o caso em que os radiologistas mais discordam.
+
+Então o RD07 continua atendido no que ele pede literalmente, que é sensibilidade acima de 90% em nódulos maiores que 4 mm. Mas se alguém ler esse número esperando saber como o modelo se comporta em nódulo pequeno, a resposta é que este trabalho não responde isso. Nódulo pequeno é o caso mais difícil e o mais importante para diagnóstico precoce, então essa é uma limitação real e está registrada aqui de propósito.
+
+## 5.5 Nota sobre o RNF06 (taxa de erro de no máximo 10%)
 
 Este requisito foi o único que mostrou um problema de escrita quando a gente tentou verificar. Ele diz "taxa de erro igual ou inferior a 10%", mas não diz erro de quê. Dependendo da leitura, o mesmo modelo passa ou não passa:
 
