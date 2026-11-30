@@ -62,7 +62,12 @@ Em troca, foram feitas coisas que não estavam na pergunta original:
 
 * Comparação estatística entre os dois modelos (CNN rasa e ResNet18) com intervalo de confiança calculado por paciente e testes pareados, em vez de só comparar dois números.
 * Teste de vazamento com rótulos embaralhados, registrado antes de rodar, para provar que o modelo não estava aprendendo um atalho.
-* Um piso de comparação: um modelo que usa apenas o diâmetro do nódulo chega a AUC 0,946. Isso mostrou que a rede mais pesada (ResNet18, AUC 0,929) não supera nem esse piso, e que a CNN rasa (AUC 0,961) supera por pouco. É um resultado incômodo e está documentado, não escondido.
+* Um piso de comparação: um modelo que usa apenas o diâmetro do nódulo chega a AUC 0,946. A ResNet18 (0,929) fica abaixo desse piso e a CNN rasa (0,961) fica 0,0146 acima, diferença que não é estatisticamente significativa (p = 0,427). É um resultado incômodo e está documentado, não escondido.
+* Uma terceira arquitetura, a EfficientNet-B0 com extrator congelado, que chega a AUC 0,855 e fica significativamente abaixo das outras duas.
+* Pontos de operação clínicos medidos nos dois critérios que o documento de instruções pede, sensibilidade com especificidade fixada em 0,90 e especificidade com sensibilidade fixada em 0,85.
+* Desempenho separado nas faixas de tamanho exigidas pelo documento, que mostrou não haver nenhum nódulo maligno abaixo de 6 mm no conjunto de teste.
+* Validação cruzada em cinco dobras agrupadas por paciente e repetição com cinco sementes, para medir o quanto o resultado varia.
+* Análise de erro caso a caso dos 11 nódulos que a CNN rasa erra no teste, com o diâmetro, a malignidade mediana e o recorte de cada um.
 
 ## 6.3 A pergunta que de fato foi respondida
 
@@ -70,6 +75,27 @@ Sendo direto: a pergunta registrada no começo não foi respondida inteira. A ve
 
 > Para nódulos de pulmão já localizados em tomografia na base LIDC-IDRI, uma CNN treinada do zero consegue classificar benigno ou maligno com sensibilidade acima de 90% na classe maligna, mantendo a separação por paciente, e esse resultado supera um modelo que usa apenas o diâmetro do nódulo?
 
-A resposta é sim na sensibilidade (94,3%) e sim no piso do diâmetro, mas por uma margem pequena (0,961 contra 0,946) e com a especificidade abaixo da meta de erro que o grupo havia definido. Detecção, base externa e explicabilidade ficam como trabalho futuro.
+A resposta é sim na sensibilidade (94,3%) e **não** no piso do diâmetro. A CNN rasa chega a AUC 0,961 contra 0,946 do diâmetro sozinho, mas a diferença de 0,0146 tem intervalo de 95% de -0,0215 a 0,0508 e p = 0,427 no teste de DeLong agrupado por paciente. Não dá para afirmar que a rede supera o piso. A especificidade também fica abaixo da meta de erro que o grupo havia definido. Detecção, base externa e explicabilidade ficam como trabalho futuro.
+
+Esse é o achado central do semestre, e ele é negativo: nos 111 nódulos do teste, a imagem não acrescentou informação além do tamanho do nódulo.
 
 A conferência requisito por requisito está na página [Requisitos Projeto Integrador III](Requisitos-Projeto-Integrador-III).
+
+# 7. Gestão do projeto: por que não usamos Trello
+
+O documento de instruções, na seção 3.3, pede gestão em Trello no modelo Scrumban, com backlog de hipóteses e Definition of Done por card. O grupo não usou Trello. Toda a gestão foi feita no GitHub, com issues, labels, milestones e um quadro do GitHub Projects. Isso foi levado ao professor em 18/11 e a resposta dele foi que não há problema, desde que a justificativa fique escrita nos documentos de iniciação do projeto. É o que esta seção faz.
+
+A correspondência entre o que foi pedido e o que foi feito:
+
+| O que o documento pede | O que o grupo usou |
+| --- | --- |
+| Quadro Scrumban com colunas de fluxo | Quadro do GitHub Projects com Backlog, Todo, In Progress e Done |
+| Card de trabalho | Issue, com responsável, label de sprint e milestone |
+| Backlog de hipóteses | Issues abertas por sprint, ligadas às hipóteses do projeto |
+| Definition of Done por card | Seção "Critério de aceite" escrita em cada issue, conferida antes de fechar |
+| Rastro do que foi feito e por quem | Pull request obrigatória, com revisão de outro integrante antes do merge, e a branch principal protegida contra commit direto |
+
+A escolha trouxe uma vantagem que o Trello não dá: o card, o código e a revisão ficam no mesmo lugar, e cada número do relatório pode ser rastreado até a issue que o gerou e até a PR que o revisou.
+
+A diferença que permanece, e que fica declarada: o GitHub Projects não impõe sozinho um limite de trabalho em progresso, que é parte do Kanban dentro do Scrumban. O grupo controlou isso por combinação entre as pessoas, e não por regra da ferramenta.
+
